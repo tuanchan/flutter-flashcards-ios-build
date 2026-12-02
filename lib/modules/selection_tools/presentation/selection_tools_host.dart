@@ -154,7 +154,9 @@ class _FloatingSelectionToolsState extends State<_FloatingSelectionTools> {
   Future<void> _speak(String word) async {
     try {
       await _tts.stop();
-      final locale = widget.languageCode.replaceAll('_', '-');
+      var locale = widget.languageCode.replaceAll('_', '-');
+      if (locale.toLowerCase().startsWith('zh-hant')) locale = 'zh-TW';
+      if (locale.toLowerCase().startsWith('zh-hans')) locale = 'zh-CN';
       await _tts.setLanguage(const {'en': 'en-US', 'de': 'de-DE', 'ja': 'ja-JP',
         'ko': 'ko-KR', 'zh': 'zh-CN'}[locale] ?? locale);
       await _tts.setSpeechRate(.45);
@@ -570,7 +572,9 @@ class _ScoreView extends StatelessWidget {
         runSpacing: 6,
         children: [
           Text('Chính xác: ${score.accuracy.round()}%'),
-          Text('Trôi chảy: ${score.fluency.round()}%'),
+          Text(score.fluencyAvailable
+              ? 'Trôi chảy: ${score.fluency.round()}%'
+              : 'Trôi chảy: chưa có điểm từ model'),
           Text('Đầy đủ: ${score.completeness.round()}%'),
         ],
       ),
